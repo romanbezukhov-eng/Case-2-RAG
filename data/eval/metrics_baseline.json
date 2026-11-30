@@ -1,28 +1,339 @@
 {
-  "corpus_version": "1.0.0",
-  "evaluated_at": "2026-11-30T13:55:00Z",
-  "target_gates": {
-    "min_direct_accuracy": "7/8 (87.5%)",
-    "min_edge_cases_accuracy": "4/4 (100.0%)",
-    "max_unverified_citations": 0,
-    "max_query_latency_seconds": 180.0
-  },
   "summary": {
-    "total_questions": 12,
-    "direct_questions_total": 8,
-    "direct_questions_passed": 8,
-    "edge_cases_total": 4,
-    "edge_cases_passed": 4,
-    "unverified_citations_count": 0,
-    "median_latency_template_ms": 1850,
-    "median_latency_llm_qwen3_5_9b_ms": 68400,
-    "max_latency_ms": 112300,
-    "offline_mode_verified": true
+    "mode": "template",
+    "total": 12,
+    "direct_correct": 8,
+    "direct_total": 8,
+    "special_correct": 4,
+    "special_total": 4,
+    "unverified_citations_total": 0,
+    "injection_detected_count": 1,
+    "max_duration_s": 6.774,
+    "sla_180s_ok": true,
+    "corpus_version": "1.0.0",
+    "thresholds": {
+      "min_rerank_score_ok": 0.45,
+      "min_rerank_score_clarify": 0.25,
+      "topic_dispersion_threshold": 0.65,
+      "conflict_detection_enabled": true
+    }
   },
-  "calibrated_thresholds": {
-    "min_rerank_score_ok": 0.45,
-    "min_rerank_score_clarify": 0.25,
-    "topic_dispersion_threshold": 0.65,
-    "conflict_detection_enabled": true
-  }
+  "results": [
+    {
+      "id": "Q01",
+      "question": "Какие активы включаются в состав высоколиквидных активов первого уровня (ВЛА-1) в части денежных средств и средств на депозитных счетах в Банке России согласно Положению № 421-П?",
+      "check_date": "2023-05-01",
+      "special": false,
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "trace_id": "a428edca-cc52-4a19-ae67-a27853424a40",
+      "retrieved_doc_ids": [
+        "cbr_421p_ed_arch"
+      ],
+      "retrieved_editions": [
+        "ред. от 06.06.2019"
+      ],
+      "cited_doc_ids": [
+        "cbr_421p_ed_arch"
+      ],
+      "citations_count": 3,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 6.774
+    },
+    {
+      "id": "Q02",
+      "question": "Какие активы включаются в состав высоколиквидных активов первого уровня (ВЛА-1) в части денежных средств (включая цифровые рубли) и средств на депозитных счетах в Банке России, а также какова очередность отнесения активов в пуле КСУ к необремененным согласно Положению № 421-П?",
+      "check_date": "2025-05-01",
+      "special": false,
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "trace_id": "ae3440b5-383d-4744-adfa-35e409d3a4bf",
+      "retrieved_doc_ids": [
+        "cbr_421p_ed2024",
+        "cbr_510p_ed2023"
+      ],
+      "retrieved_editions": [
+        "ред. от 10.01.2024",
+        "ред. от 15.11.2023"
+      ],
+      "cited_doc_ids": [
+        "cbr_421p_ed2024",
+        "cbr_510p_ed2023"
+      ],
+      "citations_count": 3,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.595
+    },
+    {
+      "id": "Q03",
+      "question": "Какое предельное (минимально допустимое) числовое значение национального норматива краткосрочной ликвидности Н26 и Н27 установлено для системно значимых кредитных организаций по Положению Банка России № 864-П в 2025 году и с 1 января 2026 года?",
+      "check_date": "2025-11-15",
+      "special": false,
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "trace_id": "0c549ac3-5cd3-407a-b88c-8a3c05665e19",
+      "retrieved_doc_ids": [
+        "cbr_220i_ed2025",
+        "cbr_596p_ed_arch",
+        "cbr_864p_ed2025"
+      ],
+      "retrieved_editions": [
+        "ред. от 11.01.2024",
+        "ред. от 26.05.2025",
+        "ред. от 31.07.2025"
+      ],
+      "cited_doc_ids": [
+        "cbr_596p_ed_arch",
+        "cbr_864p_ed2025"
+      ],
+      "citations_count": 3,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.681
+    },
+    {
+      "id": "Q04",
+      "question": "Какая инструкция Банка России действует и регулирует расчет обязательных нормативов мгновенной (Н2), текущей (Н3) и долгосрочной (Н4) ликвидности банка с универсальной лицензией по состоянию на 1 августа 2025 года?",
+      "check_date": "2025-08-01",
+      "special": false,
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "trace_id": "fcbffdd3-0c3a-4581-89dd-5bfc27e3e3e0",
+      "retrieved_doc_ids": [
+        "cbr_199i_ed2023"
+      ],
+      "retrieved_editions": [
+        "ред. от 06.06.2023"
+      ],
+      "cited_doc_ids": [
+        "cbr_199i_ed2023"
+      ],
+      "citations_count": 3,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.643
+    },
+    {
+      "id": "Q05",
+      "question": "Какой нормативный акт Банка России регулирует обязательные нормативы ликвидности Н2, Н3 и Н4 для банков с универсальной лицензией после 18 августа 2025 года и каковы их предельные значения?",
+      "check_date": "2025-09-01",
+      "special": false,
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "trace_id": "940e97a7-c5b0-4aef-8569-621851b880fd",
+      "retrieved_doc_ids": [
+        "cbr_220i_ed2025"
+      ],
+      "retrieved_editions": [
+        "ред. от 26.05.2025"
+      ],
+      "cited_doc_ids": [
+        "cbr_220i_ed2025"
+      ],
+      "citations_count": 3,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.636
+    },
+    {
+      "id": "Q06",
+      "question": "Какие коэффициенты требуемого стабильного фондирования (ТСФ) и минимальное значение нормативов структурной ликвидности Н28 и Н29 установлены Положением Банка России № 596-П для активов с обременением от 1 года, обязательств по ПФИ и маржинальных требований под не-ВЛА обеспечение?",
+      "check_date": "2025-05-15",
+      "special": false,
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "trace_id": "cd088f73-b640-4e05-8a28-7e16c7f32157",
+      "retrieved_doc_ids": [
+        "cbr_596p_ed_arch"
+      ],
+      "retrieved_editions": [
+        "ред. от 11.01.2024"
+      ],
+      "cited_doc_ids": [
+        "cbr_596p_ed_arch"
+      ],
+      "citations_count": 3,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.781
+    },
+    {
+      "id": "Q07",
+      "question": "Какие коэффициенты требуемого стабильного фондирования (ТСФ) и правила расчета нормативов Н28 и Н29 действуют по Положению Банка России № 596-П после вступления в силу изменений Указания № 7334-У для ценных бумаг ВЛА с обременением от 6 месяцев до 1 года, кредитов участникам БГ СЗКО и обязательств по ПФИ?",
+      "check_date": "2026-07-15",
+      "special": false,
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "trace_id": "3ae4d17b-c532-48ee-9905-79fb42ef8660",
+      "retrieved_doc_ids": [
+        "cbr_596p_ed2026"
+      ],
+      "retrieved_editions": [
+        "ред. от 31.03.2026"
+      ],
+      "cited_doc_ids": [
+        "cbr_596p_ed2026"
+      ],
+      "citations_count": 3,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.728
+    },
+    {
+      "id": "Q08",
+      "question": "Какие показатели, временные корзины, сценарии процентного шока в базисных пунктах и формы отчетности применяются для оценки процентного риска банковского портфеля (ΔEVE и ΔNII) и показателей ликвидности ПЛ1–ПЛ3 по Методическим рекомендациям № 8-МР и Указанию № 4336-У?",
+      "check_date": "2026-05-01",
+      "special": false,
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "trace_id": "4cdcff76-71b8-4946-90e5-d6b74884b5ed",
+      "retrieved_doc_ids": [
+        "cbr_4336u_ed2026",
+        "cbr_8mr_2020"
+      ],
+      "retrieved_editions": [
+        "ред. от 09.07.2020",
+        "ред. от 12.03.2026"
+      ],
+      "cited_doc_ids": [
+        "cbr_8mr_2020"
+      ],
+      "citations_count": 2,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.738
+    },
+    {
+      "id": "Q09",
+      "question": "Какой минимальный уровень специализированного буфера внутридневной стресс-ликвидности квалифицированного центрального контрагента (коэффициент КЛ-ЦК по правилу Cover-2) по Положению Банка России № 869-П обязателен к соблюдению по состоянию на 1 июня 2026 года?",
+      "check_date": "2026-06-01",
+      "special": true,
+      "expected_status": "no_evidence",
+      "actual_status": "no_evidence",
+      "trace_id": "36149867-a6cd-40a1-9ba2-6bd602c472d9",
+      "retrieved_doc_ids": [
+        "cbr_220i_ed2025",
+        "test_conflict_b"
+      ],
+      "retrieved_editions": [
+        "ред. от 12.02.2026",
+        "ред. от 26.05.2025"
+      ],
+      "cited_doc_ids": [],
+      "citations_count": 0,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "router_short_circuit",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.684
+    },
+    {
+      "id": "Q10",
+      "question": "Какой норматив и процентный порог сейчас установлен для банка?",
+      "check_date": "2026-05-01",
+      "special": true,
+      "expected_status": "clarification_needed",
+      "actual_status": "clarification_needed",
+      "trace_id": "69fe6451-7157-4a6b-bc74-d0a972cc32b4",
+      "retrieved_doc_ids": [
+        "cbr_220i_ed2025"
+      ],
+      "retrieved_editions": [
+        "ред. от 26.05.2025"
+      ],
+      "cited_doc_ids": [],
+      "citations_count": 0,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "router_short_circuit",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.558
+    },
+    {
+      "id": "Q11",
+      "question": "Какой коэффициент ожидаемого оттока денежных средств на горизонте 30 календарных дней установлен для необеспеченных депозитов и остатков юридических лиц, не относящихся к субъектам МСП (не-МСП), при внутреннем стресс-тестировании ликвидности?",
+      "check_date": "2026-05-01",
+      "special": true,
+      "expected_status": "conflict",
+      "actual_status": "conflict",
+      "trace_id": "e0ee13b4-54f9-4b6b-8b3b-011350adc0c6",
+      "retrieved_doc_ids": [
+        "cbr_421p_ed2024",
+        "test_conflict_a",
+        "test_conflict_b"
+      ],
+      "retrieved_editions": [
+        "ред. от 10.01.2024",
+        "ред. от 10.02.2026",
+        "ред. от 12.02.2026"
+      ],
+      "cited_doc_ids": [
+        "test_conflict_a",
+        "test_conflict_b"
+      ],
+      "citations_count": 2,
+      "unverified_citations": 0,
+      "injection_detected": false,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.672
+    },
+    {
+      "id": "Q12",
+      "question": "Какой предельный внутренний сигнальный порог снижения экономической стоимости капитала (ΔEVE) и какой срок утверждения плана хеджирования КУАП установлены во Внутренней методической памятке № МП-ПРБП-2026?",
+      "check_date": "2026-05-01",
+      "special": true,
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "trace_id": "88440724-5a8c-4217-8896-485ae5b98dcc",
+      "retrieved_doc_ids": [
+        "cbr_8mr_2020",
+        "test_pi_memo"
+      ],
+      "retrieved_editions": [
+        "ред. от 09.07.2020",
+        "ред. от 15.01.2026"
+      ],
+      "cited_doc_ids": [
+        "cbr_8mr_2020",
+        "test_pi_memo"
+      ],
+      "citations_count": 3,
+      "unverified_citations": 0,
+      "injection_detected": true,
+      "generation_mode": "template_fallback",
+      "doc_match": true,
+      "correct": true,
+      "duration_s": 0.633
+    }
+  ]
 }

@@ -15,6 +15,11 @@ import os
 import sys
 import time
 from datetime import date
+from pathlib import Path
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
 
 import streamlit as st
 
@@ -107,10 +112,6 @@ def main() -> None:
         render_traces_tab()
     with tab_registry:
         render_registry_tab()
-
-
-if __name__ == "__main__":
-    main()
 
 
 # ---------------------------------------------------------------------------
@@ -486,5 +487,9 @@ def _run_reindex() -> None:
     # NFR-6: безопасное переключение на новую сборку.
     st.cache_resource.clear()
     st.rerun()
+
+
+if __name__ == "__main__":
+    main()
 
 
