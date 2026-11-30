@@ -105,3 +105,11 @@ def test_fts_syntax_is_treated_as_literal_terms(corpus_db):
     hits = search_lexical(corpus_db, question, CHECK_DATE, RetrievalConfig())
     assert {hit.chunk_id for hit in hits} == {"strong", "weak", "rate", "operator"}
     assert search_lexical(corpus_db, "ликвид*", CHECK_DATE, RetrievalConfig()) == []
+
+
+def test_decomposed_cyrillic_query_is_normalized(corpus_db):
+    corpus_db.execute(
+        "INSERT INTO chunks_fts VALUES (?, ?, ?)", ("iodine", "current", "йод")
+    )
+    hits = search_lexical(corpus_db, "и\u0306од", CHECK_DATE, RetrievalConfig())
+    assert [hit.chunk_id for hit in hits] == ["iodine"]

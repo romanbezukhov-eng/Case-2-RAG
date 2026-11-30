@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import TypeVar
+from unicodedata import normalize
 
 from src.config import RetrievalConfig
 
@@ -42,10 +43,18 @@ class RRFHit:
 _Hit = TypeVar("_Hit", LexicalHit, VectorHit)
 
 
+def _check_doc_id(chunk_id: str, first: str, second: str) -> None:
+    if first != second:
+        raise ValueError(f"Конфликт doc_id для chunk_id={chunk_id!r}: {first!r} и {second!r}")
+
+
 def _rank_unique(hits: Sequence[_Hit], k: int) -> dict[str, tuple[_Hit, float]]:
     ranked: dict[str, tuple[_Hit, float]] = {}
     for hit in hits:
-        if hit.chunk_id not in ranked:
+        if hit.chunk_id in ranked:
+            previous, _ = ranked[hit.chunk_id]
+            _check_doc_id(hit.chunk_id, previous.doc_id, hit.doc_id)
+        else:
             ranked[hit.chunk_id] = hit, 1 / (k + len(ranked) + 1)
     return ranked
 
@@ -67,6 +76,8 @@ def fuse_rrf(
     for chunk_id in lexical.keys() | vector.keys():
         lexical_hit, lexical_rrf = lexical.get(chunk_id, (None, 0.0))
         vector_hit, vector_rrf = vector.get(chunk_id, (None, 0.0))
+        if lexical_hit is not None and vector_hit is not None:
+            _check_doc_id(chunk_id, lexical_hit.doc_id, vector_hit.doc_id)
         hit = lexical_hit or vector_hit
         candidates.append(
             RRFHit(
@@ -103,7 +114,7 @@ def search_lexical(
     config: RetrievalConfig,
 ) -> list[LexicalHit]:
     """Возвращает до top_k_lexical допустимых чанков в порядке BM25."""
-    terms = re.findall(r"[^\W_]+", question)
+    terms = re.findall(r"[^\W_]+", normalize("NFC", question))
     if not terms or config.top_k_lexical <= 0:
         return []
 

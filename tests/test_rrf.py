@@ -78,3 +78,15 @@ def test_zero_candidate_limit():
 def test_negative_k_is_rejected():
     with pytest.raises(ValueError, match="rrf_k"):
         fuse_rrf([LexicalHit("a", "doc", -1.0)], [], RetrievalConfig(rrf_k=-1))
+
+
+@pytest.mark.parametrize(
+    ("lexical", "vector"),
+    [
+        ([LexicalHit("a", "doc1", -1.0)], [VectorHit("a", "doc2", 0.9)]),
+        ([LexicalHit("a", "doc1", -1.0), LexicalHit("a", "doc2", -0.5)], []),
+    ],
+)
+def test_conflicting_doc_ids_are_rejected(lexical, vector):
+    with pytest.raises(ValueError, match="chunk_id='a': 'doc1' и 'doc2'"):
+        fuse_rrf(lexical, vector, RetrievalConfig())
