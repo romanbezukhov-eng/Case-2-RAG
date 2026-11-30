@@ -1,0 +1,13 @@
+# Зафиксированные версии пакетов для воспроизводимой офлайн-установки (ноябрь 2026)
+# Выгрузка кэша: pip download -r requirements.txt -d ./offline_wheels
+# Офлайн-установка: pip install --no-index --find-links=./offline_wheels -r requirements.txt
+
+pydantic==2.14.2
+PyYAML==6.0.2
+PyMuPDF==1.27.1
+python-docx==1.2.0
+sentence-transformers==6.3.0
+faiss-cpu==1.16.0
+ollama==0.6.3
+streamlit==1.67.0
+pytest==8.3.5

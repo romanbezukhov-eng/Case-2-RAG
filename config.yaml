@@ -1,0 +1,46 @@
+# Единая конфигурация системы «Нормативный RAG по документам о балансовых рисках»
+# Владелец: Участник 1 (Тимлид), согласование параметров моделей/порогов с Уч. 2 и Уч. 3
+
+corpus:
+  version: "1.0.0"
+  raw_docs_dir: "data/raw_docs"
+  registry_path: "data/registry.json"
+
+storage:
+  root_dir: "storage"
+  staging_dir: "storage/staging"
+  builds_dir: "storage/builds"
+  active_dir: "storage/active"
+  active_pointer_path: "storage/active_pointer.json"
+  traces_db_path: "storage/traces.db"
+
+chunking:
+  chunk_size: 700
+  min_size: 500
+  max_size: 800
+  overlap: 100
+
+models:
+  embedder_path: "models/checkpoints/intfloat_multilingual-e5-small"
+  embedder_type: "e5" # допустимые значения: "e5" | "rubert"
+  reranker_path: "models/checkpoints/cross-encoder_mmarco-mMiniLMv2-L12-H384-v1"
+  ollama_base_url: "http://127.0.0.1:11434"
+  ollama_model: "qwen2.5:3b-instruct"
+  ollama_num_ctx: 4096
+  ollama_num_predict: 400
+  ollama_temperature: 0.1
+  ollama_top_p: 0.9
+  ollama_timeout_s: 140
+
+retrieval:
+  top_k_lexical: 20
+  top_k_vector: 20
+  rrf_k: 60
+  rerank_candidates: 20
+  top_k_final: 5
+
+thresholds:
+  min_rerank_score_ok: 0.45
+  min_rerank_score_clarify: 0.25
+  topic_dispersion_threshold: 0.65
+  conflict_detection_enabled: true
