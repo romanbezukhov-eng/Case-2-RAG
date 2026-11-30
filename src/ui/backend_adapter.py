@@ -96,17 +96,58 @@ def _module_exists(module_name: str) -> bool:
         return False
 
 
+def _hf_checkpoints_ready() -> bool:
+    """Проверяет наличие локальных весов эмбеддера и кросс-энкодера на диске."""
+    cfg = get_config()
+    emb_dir = _abs(cfg.models.embedder_path)
+    rerank_dir = _abs(cfg.models.reranker_path)
+    return (
+        emb_dir.is_dir()
+        and any(p.name != ".gitkeep" for p in emb_dir.iterdir())
+        and rerank_dir.is_dir()
+        and any(p.name != ".gitkeep" for p in rerank_dir.iterdir())
+    )
+
+
+def _active_faiss_ready() -> bool:
+    """Проверяет, что активная версионированная сборка содержит normative.db и index.faiss."""
+    cfg = get_config()
+    pointer_path = _abs(cfg.storage.active_pointer_path)
+    active_dir = _abs(cfg.storage.active_dir)
+    try:
+        from src.ingestion.database import (
+            FAISS_INDEX_FILENAME,
+            FAISS_MAP_FILENAME,
+            NORMATIVE_DB_FILENAME,
+            resolve_active_build_dir,
+        )
+
+        build_dir = resolve_active_build_dir(pointer_path, active_dir)
+        return (
+            (build_dir / NORMATIVE_DB_FILENAME).is_file()
+            and (build_dir / FAISS_INDEX_FILENAME).is_file()
+            and (build_dir / FAISS_MAP_FILENAME).is_file()
+        )
+    except Exception:
+        return False
+
+
 def _real_modules_available() -> bool:
-    """Модули Уч. 2 (retrieval) и Уч. 3 (generation) готовы."""
-    return _module_exists("src.retrieval.retriever") and _module_exists(
-        "src.generation.answer_engine"
+    """Модули Уч. 2 (retrieval), Уч. 3 (generation), веса HF и индекс FAISS готовы."""
+    return (
+        _module_exists("src.retrieval.pipeline")
+        and _module_exists("src.generation.answer_engine")
+        and _hf_checkpoints_ready()
+        and _active_faiss_ready()
     )
 
 
 def _retrieval_modules_available() -> bool:
-    """Модули векторизации Уч. 2 готовы (для сборки FAISS)."""
-    return _module_exists("src.retrieval.embedder") and _module_exists(
-        "src.retrieval.vector_store"
+    """Модули векторизации Уч. 2 и локальные чекпоинты готовы (для сборки FAISS)."""
+    return (
+        _module_exists("src.retrieval.embedder")
+        and _module_exists("src.retrieval.vector_store")
+        and _hf_checkpoints_ready()
     )
 
 
@@ -266,19 +307,20 @@ def run_query(
     check_date: Any,
     mode: str,
     on_step: Optional[StepCallback] = None,
+    resources: Optional[dict[str, Any]] = None,
 ) -> AnswerResponse:
     started = time.perf_counter()
     if is_mock_mode():
         result = mocks.mock_run_query(question, check_date, mode, on_step)
-    else:
-        result = _real_run_query(question, check_date, mode, on_step)
+        duration_ms = int((time.perf_counter() - started) * 1000)
+        try:
+            _write_trace(result, question, check_date, mode, duration_ms)
+        except Exception as exc:  # pragma: no cover - трассировка не должна ломать UI
+            logger.warning("Не удалось записать trace: %s", exc)
+        return result
 
-    duration_ms = int((time.perf_counter() - started) * 1000)
-    try:
-        _write_trace(result, question, check_date, mode, duration_ms)
-    except Exception as exc:  # pragma: no cover - трассировка не должна ломать UI
-        logger.warning("Не удалось записать trace: %s", exc)
-    return result
+    # В реальном режиме AnswerEngine сам записывает полный 14-колоночный след в storage/traces.db
+    return _real_run_query(question, check_date, mode, on_step, resources=resources)
 
 
 def _write_trace(
@@ -376,7 +418,9 @@ def list_traces() -> list[dict[str, Any]]:
 # Пересборка индекса
 # ---------------------------------------------------------------------------
 def run_reindex(on_progress: Optional[ProgressCallback] = None) -> BuildIndexReport:
-    if is_mock_mode():
+    env = os.environ.get("NORMATIVE_RAG_MOCK", "").strip().lower()
+    registry_exists = _abs(get_config().corpus.registry_path).is_file()
+    if env in ("1", "true", "yes", "on") or not registry_exists:
         return mocks.mock_reindex(on_progress)
     return _real_reindex(on_progress)
 
@@ -401,12 +445,36 @@ def load_resources(build_id: str) -> dict[str, Any]:
     return _load_real_resources(build_id)
 
 
+def _resolved_cfg() -> AppConfig:
+    """Копия конфигурации с абсолютными путями моделей и БД относительно корня проекта."""
+    cfg = get_config().model_copy(deep=True)
+    cfg.models.embedder_path = str(_abs(cfg.models.embedder_path))
+    cfg.models.reranker_path = str(_abs(cfg.models.reranker_path))
+    cfg.storage.traces_db_path = str(_abs(cfg.storage.traces_db_path))
+    return cfg
+
+
 def _load_real_resources(build_id: str) -> dict[str, Any]:
-    """Загрузка эмбеддера/кросс-энкодера/FAISS (Этап 4, модули Уч. 2)."""
-    raise BackendError(
-        "Реальный конвейер (src.retrieval) ещё не подключён. "
-        "Используйте NORMATIVE_RAG_MOCK=1 для изолированной отладки UI."
+    """Однократная загрузка эмбеддера, кросс-энкодера, индекса FAISS и движка ответов."""
+    from src.generation.answer_engine import AnswerEngine
+    from src.ingestion.database import resolve_active_build_dir
+    from src.retrieval.pipeline import RetrievalPipeline
+
+    cfg = _resolved_cfg()
+    build_dir = resolve_active_build_dir(
+        _abs(cfg.storage.active_pointer_path),
+        _abs(cfg.storage.active_dir),
     )
+    pipeline = RetrievalPipeline(build_dir, cfg)
+    engine = AnswerEngine(cfg)
+    return {
+        "build_id": build_id,
+        "mock": False,
+        "build_dir": build_dir,
+        "config": cfg,
+        "pipeline": pipeline,
+        "engine": engine,
+    }
 
 
 def _real_run_query(
@@ -414,11 +482,53 @@ def _real_run_query(
     check_date: Any,
     mode: str,
     on_step: Optional[StepCallback] = None,
+    resources: Optional[dict[str, Any]] = None,
 ) -> AnswerResponse:
-    """Реальная интеграция (Этап 4): retrieval (Уч. 2) + answer_engine (Уч. 3)."""
-    raise BackendError(
-        "Реальный конвейер (src.retrieval + src.generation.answer_engine) "
-        "ещё не подключён. Используйте NORMATIVE_RAG_MOCK=1."
+    """Сквозная интеграция: RetrievalPipeline (Уч. 2) + AnswerEngine (Уч. 3)."""
+    from src.contracts import QueryRequest
+    from src.ingestion.database import NORMATIVE_DB_FILENAME
+    from src.retrieval.hybrid_search import get_allowed_doc_ids
+
+    res = resources if (resources and not resources.get("mock")) else _load_real_resources(get_build_id())
+    pipeline = res["pipeline"]
+    engine = res["engine"]
+    build_dir: Path = res["build_dir"]
+
+    req = QueryRequest(question=question, check_date=check_date)
+
+    if on_step is not None:
+        on_step(1, "Темпоральная фильтрация редакций по контрольной дате…")
+    db_path = build_dir / NORMATIVE_DB_FILENAME
+    with contextlib.closing(_connect_ro(db_path)) as conn:
+        allowed_doc_ids = sorted(get_allowed_doc_ids(conn, req.check_date))
+
+    if on_step is not None:
+        on_step(2, "Гибридный поиск (SQLite FTS5 + FAISS + RRF) и реранкинг Cross-Encoder…")
+    retrieved_chunks = pipeline.search(req)
+
+    if on_step is not None:
+        on_step(3, "Проверка безопасности (OWASP LLM01) и роутинг особых случаев…")
+    applied_filters = {
+        "check_date": req.check_date.isoformat(),
+        "exclude_draft": True,
+        "allowed_doc_ids": allowed_doc_ids,
+    }
+
+    use_llm = mode == "ollama"
+    if on_step is not None:
+        step_msg = (
+            f"Генерация ответа через Ollama ({res['config'].models.ollama_model}) и верификация цитат…"
+            if use_llm
+            else "Сборка ответа шаблонным генератором и верификация цитат…"
+        )
+        on_step(4, step_msg)
+
+    return engine.answer(
+        request=req,
+        retrieved_chunks=retrieved_chunks,
+        applied_filters=applied_filters,
+        corpus_version=get_corpus_version(),
+        use_llm=use_llm,
     )
 
 

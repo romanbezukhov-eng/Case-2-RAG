@@ -61,6 +61,12 @@ _CONFLICT_RE = re.compile(
     r"(?P<num>\d+(?:[.,]\d+)?)\s*(?P<unit>%|процент\w*|дн\w*|раз\w*|млн|млрд|тыс)?",
     re.UNICODE,
 )
+_CONFLICT_PHRASE_RE = re.compile(
+    r"(?P<subj>\b(?:коэффициент|порог|лимит|норматив)(?:\s+[а-яё\-]{3,}){1,3})\b[^\d\n]{0,60}?"
+    r"(?P<op>не\s+менее|не\s+более|не\s+ниже|не\s+выше|менее|более|равн\w+|составля\w+|в\s+размере|≥|≤|>=|<=|=)\s*"
+    r"(?P<num>\d+(?:[.,]\d+)?)\s*(?P<unit>%|процент\w*|дн\w*|раз\w*|млн|млрд|тыс)?",
+    re.IGNORECASE | re.UNICODE,
+)
 
 
 class OllamaError(Exception):
@@ -131,13 +137,15 @@ def _detect_conflict(
         if rc.rerank_score < min_score:
             continue
         text = texts.get(rc.chunk.chunk_id, rc.chunk.text)
-        for m in _CONFLICT_RE.finditer(text):
-            try:
-                value = float(m.group("num").replace(",", "."))
-            except ValueError:
-                continue
-            key = (m.group("subj").upper(), _norm_unit(m.group("unit")))
-            found.setdefault(key, {}).setdefault(rc.doc.doc_id, (rc, value))
+        for regex in (_CONFLICT_RE, _CONFLICT_PHRASE_RE):
+            for m in regex.finditer(text):
+                try:
+                    value = float(m.group("num").replace(",", "."))
+                except ValueError:
+                    continue
+                subj_norm = re.sub(r"\s+", " ", m.group("subj").strip()).upper()
+                key = (subj_norm, _norm_unit(m.group("unit")))
+                found.setdefault(key, {}).setdefault(rc.doc.doc_id, (rc, value))
     best: Optional[_ConflictCandidate] = None
     for (subj, _unit), per_doc in found.items():
         if len(per_doc) < 2 or len({v for _, v in per_doc.values()}) < 2:
@@ -149,7 +157,7 @@ def _detect_conflict(
     return best
 
 
-def _excerpt(text: str, question: str, limit: int = 420) -> str:
+def _excerpt(text: str, question: str, limit: int = 550) -> str:
     sents = [s.strip() for s in _SENT_SPLIT_RE.split(text) if s.strip()]
     if not sents:
         return text.strip()[:limit]
@@ -380,12 +388,12 @@ class AnswerEngine:
     def _call_ollama(self, user_prompt: str) -> str:
         m = self.cfg.models
         body = {
-            "model": OLLAMA_MODEL,
+            "model": m.ollama_model or OLLAMA_MODEL,
             "messages": [
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt},
             ],
-            "think": False,
+            "think": bool(getattr(m, "ollama_think", False)),
             "stream": False,
             "options": {
                 "num_ctx": m.ollama_num_ctx,

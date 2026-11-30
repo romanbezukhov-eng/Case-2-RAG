@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Arial, sans-serif">
+  <rect width="1200" height="760" fill="#f8fafc"/>
+  <text x="600" y="38" text-anchor="middle" font-size="22" font-weight="bold" fill="#0f172a">
+    Архитектура системы «Нормативный RAG по документам о балансовых рисках» (normative-rag)
+  </text>
+
+  <!-- Контур 1: Индексация -->
+  <rect x="30" y="60" width="1140" height="175" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="50" y="88" font-size="16" font-weight="bold" fill="#1d4ed8">1. Контур офлайн-индексации (Ingestion Pipeline)</text>
+
+  <rect x="55" y="105" width="245" height="105" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+  <text x="177" y="132" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">Корпус ЦБ РФ и реестр</text>
+  <text x="177" y="154" text-anchor="middle" font-size="12" fill="#334155">16 файлов в data/raw_docs/</text>
+  <text x="177" y="172" text-anchor="middle" font-size="12" fill="#334155">data/registry.json + questions.json</text>
+  <text x="177" y="196" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">Уч. 5 — Алёна</text>
+
+  <rect x="345" y="105" width="245" height="105" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="467" y="132" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">Парсинг и чанкинг</text>
+  <text x="467" y="154" text-anchor="middle" font-size="12" fill="#334155">parsers.py (PDF/DOCX/TXT + location)</text>
+  <text x="467" y="172" text-anchor="middle" font-size="12" fill="#334155">chunker.py (500–800 симв., overlap 100)</text>
+  <text x="467" y="196" text-anchor="middle" font-size="11" font-weight="bold" fill="#2563eb">Уч. 1 — Максим</text>
+
+  <rect x="635" y="105" width="245" height="105" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="757" y="132" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f766e">Векторизация батчами</text>
+  <text x="757" y="154" text-anchor="middle" font-size="12" fill="#334155">embedder.py (E5-small / ruBERT-tiny2)</text>
+  <text x="757" y="172" text-anchor="middle" font-size="12" fill="#334155">vector_store.py (FAISS IndexFlatIP)</text>
+  <text x="757" y="196" text-anchor="middle" font-size="11" font-weight="bold" fill="#0d9488">Уч. 2 — Артём</text>
+
+  <rect x="920" y="105" width="225" height="105" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="1032" y="132" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">Сборка Staging -&gt; Active</text>
+  <text x="1032" y="154" text-anchor="middle" font-size="12" fill="#334155">database.py (DELETE mode + FTS5)</text>
+  <text x="1032" y="172" text-anchor="middle" font-size="12" fill="#334155">os.replace(active_pointer.json)</text>
+  <text x="1032" y="196" text-anchor="middle" font-size="11" font-weight="bold" fill="#2563eb">Уч. 1 — Максим</text>
+
+  <line x1="300" y1="157" x2="345" y2="157" stroke="#475569" stroke-width="2"/>
+  <line x1="590" y1="157" x2="635" y2="157" stroke="#475569" stroke-width="2"/>
+  <line x1="880" y1="157" x2="920" y2="157" stroke="#475569" stroke-width="2"/>
+
+  <!-- Контур 2: Хранилище -->
+  <rect x="30" y="260" width="1140" height="150" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <text x="50" y="288" font-size="16" font-weight="bold" fill="#334155">2. Локальное хранилище и модели (Air-Gapped, CPU-only, src/contracts.py)</text>
+
+  <rect x="55" y="305" width="250" height="85" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="180" y="335" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">SQLite + FTS5 (normative.db)</text>
+  <text x="180" y="357" text-anchor="middle" font-size="12" fill="#475569">meta, documents, chunks, chunks_fts</text>
+  <text x="180" y="375" text-anchor="middle" font-size="11" fill="#2563eb">PRAGMA journal_mode=DELETE</text>
+
+  <rect x="335" y="305" width="250" height="85" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="460" y="335" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">Индекс FAISS (index.faiss)</text>
+  <text x="460" y="357" text-anchor="middle" font-size="12" fill="#475569">IndexFlatIP + faiss_id_map.json</text>
+  <text x="460" y="375" text-anchor="middle" font-size="11" fill="#0d9488">IDSelectorBatch предфильтрация</text>
+
+  <rect x="615" y="305" width="260" height="85" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="745" y="335" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">Веса моделей (models/)</text>
+  <text x="745" y="357" text-anchor="middle" font-size="12" fill="#475569">Ollama qwen3.5:9b (Q4_K_M)</text>
+  <text x="745" y="375" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706">E5 / ruBERT + mMARCO (Уч. 3 — Роман)</text>
+
+  <rect x="905" y="305" width="240" height="85" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="1025" y="335" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">Журнал Traces (traces.db)</text>
+  <text x="1025" y="357" text-anchor="middle" font-size="12" fill="#475569">14 полей аудита, скоры, статус</text>
+  <text x="1025" y="375" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706">Уч. 3 — Роман + QA (Уч. 5 — Алёна)</text>
+
+  <!-- Контур 3: Обработка запроса -->
+  <rect x="30" y="435" width="1140" height="295" rx="12" fill="#faf5ff" stroke="#9333ea" stroke-width="2"/>
+  <text x="50" y="463" font-size="16" font-weight="bold" fill="#6b21a8">3. Контур запроса на CPU (SLA &lt;= 180 с) и контур QA / Приёмки</text>
+
+  <rect x="55" y="485" width="200" height="110" rx="8" fill="#ffffff" stroke="#9333ea" stroke-width="2"/>
+  <text x="155" y="512" text-anchor="middle" font-size="14" font-weight="bold" fill="#6b21a8">Интерфейс Streamlit</text>
+  <text x="155" y="534" text-anchor="middle" font-size="12" fill="#334155">app.py: вопрос + check_date</text>
+  <text x="155" y="552" text-anchor="middle" font-size="12" fill="#334155">@st.cache_resource</text>
+  <text x="155" y="578" text-anchor="middle" font-size="11" font-weight="bold" fill="#9333ea">Уч. 4 — Александр</text>
+
+  <rect x="280" y="485" width="215" height="110" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="387" y="512" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f766e">Фильтр дат и RRF (k=60)</text>
+  <text x="387" y="534" text-anchor="middle" font-size="12" fill="#334155">hybrid_search.py (FR-3, FR-4, FR-5)</text>
+  <text x="387" y="552" text-anchor="middle" font-size="12" fill="#334155">status != draft, FTS5 + FAISS</text>
+  <text x="387" y="578" text-anchor="middle" font-size="11" font-weight="bold" fill="#0d9488">Уч. 2 — Артём</text>
+
+  <rect x="520" y="485" width="190" height="110" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="615" y="512" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f766e">Cross-Encoder Reranker</text>
+  <text x="615" y="534" text-anchor="middle" font-size="12" fill="#334155">reranker.py (FR-6)</text>
+  <text x="615" y="552" text-anchor="middle" font-size="12" fill="#334155">Топ-20 -&gt; сигмоида -&gt; Топ-5</text>
+  <text x="615" y="578" text-anchor="middle" font-size="11" font-weight="bold" fill="#0d9488">Уч. 2 — Артём</text>
+
+  <rect x="735" y="485" width="215" height="110" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="842" y="512" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">Защита, LLM и Верификация</text>
+  <text x="842" y="534" text-anchor="middle" font-size="12" fill="#334155">guardrails.py + answer_engine.py</text>
+  <text x="842" y="552" text-anchor="middle" font-size="12" fill="#334155">qwen3.5:9b (think=false) / Шаблон</text>
+  <text x="842" y="578" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706">Уч. 3 — Роман</text>
+
+  <rect x="975" y="485" width="170" height="110" rx="8" fill="#ffffff" stroke="#9333ea" stroke-width="2"/>
+  <text x="1060" y="512" text-anchor="middle" font-size="14" font-weight="bold" fill="#6b21a8">Просмотрщик цитат</text>
+  <text x="1060" y="534" text-anchor="middle" font-size="12" fill="#334155">viewer.py (FR-7, NFR-8)</text>
+  <text x="1060" y="552" text-anchor="middle" font-size="12" fill="#334155">Рендер PDF / DOCX в 1 клик</text>
+  <text x="1060" y="578" text-anchor="middle" font-size="11" font-weight="bold" fill="#9333ea">Уч. 4 — Александр</text>
+
+  <line x1="255" y1="540" x2="280" y2="540" stroke="#475569" stroke-width="2"/>
+  <line x1="495" y1="540" x2="520" y2="540" stroke="#475569" stroke-width="2"/>
+  <line x1="710" y1="540" x2="735" y2="540" stroke="#475569" stroke-width="2"/>
+  <line x1="950" y1="540" x2="975" y2="540" stroke="#475569" stroke-width="2"/>
+
+  <!-- Блок QA и приёмки Уч. 5 -->
+  <rect x="55" y="615" width="1090" height="90" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="600" y="642" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">
+    Контур QA, валидации корпуса и приёмки (Уч. 5 — Алёна совместно с Уч. 3 — Романом)
+  </text>
+  <text x="600" y="665" text-anchor="middle" font-size="12" fill="#0f172a">
+    tests/test_registry_and_eval.py (16 документов, текстовый слой PDF &gt; 50 симв., 12 вопросов) • scripts/run_eval.py (8/8 прямых, 4/4 особых)
+  </text>
+  <text x="600" y="686" text-anchor="middle" font-size="12" fill="#0f172a">
+    docs/eval_protocol.md • docs/timing_benchmark.md (ускорение в 5,5x LLM / 83,7x Шаблон) • docs/presentation_plan.md (11 слайдов)
+  </text>
+</svg>

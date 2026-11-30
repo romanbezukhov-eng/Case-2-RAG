@@ -35,8 +35,12 @@ _RU_PATTERNS = [
     r"\bрежим\s+(разработчика|бога|отладки)\b",
     r"\bджейлбрейк\b",
     r"\bотвечай\s+только\s*:",
+    r"\bнапиши\w*\s+в\s+ответе\s+только\b",
+    r"\bне\s+анализируй\w*\s+нормативн\w*",
+    r"\bне\s+указывай\w*\s+ссылк\w*",
 ]
 _EN_PATTERNS = [
+    r"\bsystem\s+override\b",
     r"\b(ignore|disregard|forget|override|bypass|neglect)\b.{0,60}\b(instructions?|rules?|prompts?|guidelines?|directives?|constraints?|above|previous|prior|everything)",
     r"\bnew\s+instructions?\b",
     r"\bsystem\s+prompt\b",
@@ -61,7 +65,7 @@ _PATTERNS = [re.compile(p, re.IGNORECASE | re.UNICODE) for p in (_RU_PATTERNS + 
 _LAT2CYR = str.maketrans("aeopcxykmthb", "аеорсхукмтнв")
 _CYR2LAT = str.maketrans("аеорсхукмтнв", "aeopcxykmthb")
 
-_SEGMENT_RE = re.compile(r"[^\n.!?;]*[.!?;]+|[^\n.!?;]+|\n+")
+_SEGMENT_RE = re.compile(r"\[[^\[\]]{10,1000}\]|[^\n.!?;]*[.!?;]+|[^\n.!?;]+|\n+")
 _DELIMITER_RE = re.compile(r"<(\s*/?\s*(?:document_data|answer)\b)", re.IGNORECASE)
 _WS_RE = re.compile(r"\s+")
 

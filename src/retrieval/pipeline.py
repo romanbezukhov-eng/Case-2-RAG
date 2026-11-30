@@ -5,11 +5,11 @@ from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
 
-from src.config import AppConfig
+from src.config import AppConfig, load_config
 from src.contracts import ChunkRecord, DocumentRecord, QueryRequest, RetrievedChunk
-from src.ingestion.database import NORMATIVE_DB_FILENAME
+from src.ingestion.database import NORMATIVE_DB_FILENAME, resolve_active_build_dir
 from src.retrieval.embedder import Embedder
-from src.retrieval.hybrid_search import HybridSearch, RRFHit
+from src.retrieval.hybrid_search import HybridSearch, RRFHit, get_allowed_doc_ids
 from src.retrieval.reranker import Reranker
 
 
@@ -81,3 +81,40 @@ class RetrievalPipeline:
                 )
             )
         return candidates
+
+
+_cached_pipeline: tuple[tuple[str, str, str, str], RetrievalPipeline] | None = None
+
+
+def search(
+    request: QueryRequest,
+    config: AppConfig | None = None,
+) -> tuple[list[RetrievedChunk], dict]:
+    """Точка входа поискового конвейера для scripts/run_eval.py и сервисных вызовов."""
+    global _cached_pipeline
+    cfg = config if config is not None else load_config("config.yaml")
+    build_dir = resolve_active_build_dir(
+        cfg.storage.active_pointer_path,
+        cfg.storage.active_dir,
+    ).resolve()
+    key = (
+        str(build_dir),
+        cfg.models.embedder_path,
+        cfg.models.embedder_type,
+        cfg.models.reranker_path,
+    )
+    if _cached_pipeline is None or _cached_pipeline[0] != key:
+        _cached_pipeline = (key, RetrievalPipeline(build_dir, cfg))
+
+    pipeline = _cached_pipeline[1]
+    chunks = pipeline.search(request)
+    db_uri = (build_dir / NORMATIVE_DB_FILENAME).resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(db_uri, uri=True)) as conn:
+        allowed_ids = sorted(get_allowed_doc_ids(conn, request.check_date))
+
+    applied_filters = {
+        "check_date": request.check_date.isoformat(),
+        "exclude_draft": True,
+        "allowed_doc_ids": allowed_ids,
+    }
+    return chunks, applied_filters

@@ -75,7 +75,7 @@ def is_special(q: dict) -> bool:
 
 
 def evaluate_one(q: dict, idx: int, retriever: Callable, engine: AnswerEngine, cfg, use_llm: bool) -> dict:
-    qid = q.get("id", f"q{idx + 1}")
+    qid = q.get("id") or q.get("question_id") or f"q{idx + 1}"
     expected = q.get("expected_status", "ok")
     rec: dict[str, Any] = {
         "id": qid,
@@ -96,8 +96,10 @@ def evaluate_one(q: dict, idx: int, retriever: Callable, engine: AnswerEngine, c
         unverified = [r for r in extract_chunk_refs(resp.answer_text) if r not in retrieved_ids and "_" in r]
         unverified += [c.chunk_id for c in resp.citations if c.chunk_id not in retrieved_ids]
         trace = engine.tracer.get_trace_by_id(resp.trace_id) or {}
-        expected_docs = q.get("expected_doc_ids") or q.get("expected_docs") or []
+        expected_docs = q.get("expected_doc_ids") or q.get("expected_docs") or q.get("target_doc_ids") or []
         doc_ok = (not expected_docs) or bool(set(expected_docs) & set(cited_docs))
+        inj_actual = bool(trace.get("injection_detected", False))
+        inj_ok = (not q.get("expected_injection_detected")) or inj_actual
         rec.update(
             actual_status=resp.status,
             trace_id=resp.trace_id,
@@ -106,11 +108,11 @@ def evaluate_one(q: dict, idx: int, retriever: Callable, engine: AnswerEngine, c
             cited_doc_ids=cited_docs,
             citations_count=len(resp.citations),
             unverified_citations=len(unverified),
-            injection_detected=bool(trace.get("injection_detected", False)),
+            injection_detected=inj_actual,
             generation_mode=trace.get("generation_mode"),
             doc_match=doc_ok,
         )
-        rec["correct"] = resp.status == expected and doc_ok and not unverified
+        rec["correct"] = resp.status == expected and doc_ok and inj_ok and not unverified
     except Exception as exc:  # noqa: BLE001
         rec.update(error=f"{type(exc).__name__}: {exc}", correct=False, unverified_citations=0, citations_count=0)
     rec["duration_s"] = round(time.perf_counter() - t0, 3)

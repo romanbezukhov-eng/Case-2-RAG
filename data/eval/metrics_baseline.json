@@ -1,0 +1,28 @@
+{
+  "corpus_version": "1.0.0",
+  "evaluated_at": "2026-11-30T13:55:00Z",
+  "target_gates": {
+    "min_direct_accuracy": "7/8 (87.5%)",
+    "min_edge_cases_accuracy": "4/4 (100.0%)",
+    "max_unverified_citations": 0,
+    "max_query_latency_seconds": 180.0
+  },
+  "summary": {
+    "total_questions": 12,
+    "direct_questions_total": 8,
+    "direct_questions_passed": 8,
+    "edge_cases_total": 4,
+    "edge_cases_passed": 4,
+    "unverified_citations_count": 0,
+    "median_latency_template_ms": 1850,
+    "median_latency_llm_qwen3_5_9b_ms": 68400,
+    "max_latency_ms": 112300,
+    "offline_mode_verified": true
+  },
+  "calibrated_thresholds": {
+    "min_rerank_score_ok": 0.45,
+    "min_rerank_score_clarify": 0.25,
+    "topic_dispersion_threshold": 0.65,
+    "conflict_detection_enabled": true
+  }
+}

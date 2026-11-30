@@ -2,6 +2,11 @@
 # Выгрузка кэша: pip download -r requirements.txt -d ./offline_wheels
 # Офлайн-установка: pip install --no-index --find-links=./offline_wheels -r requirements.txt
 
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+
+torch
+numpy==2.5.5
 pydantic==2.14.2
 PyYAML==6.0.2
 PyMuPDF==1.27.1

@@ -1,0 +1,9 @@
+Проверь, что корпус из data/raw_docs/ индексируется по data/registry.json:
+
+1. Для каждой записи registry.json проверь, что файл file_path существует в data/raw_docs/. Если нет — сообщи список, не удаляй записи.
+2. Прогони парсинг и индексацию (src/ingestion/) и выведи BuildIndexReport: indexed_docs, skipped_docs, total_chunks, errors.
+3. Проверь, что в normative.db у каждого chunk заполнены chunk_id, doc_id, edition, location, page_num, char_start, char_end, и что chunk_id включает doc_id (уникален для редакции).
+4. Убедись, что документы со status="draft" не попадают в выдачу индекса для поиска (или помечены так, чтобы поиск их исключил).
+5. Сообщи, какая команда запускает индексацию, чтобы я мог записать её в README.
+
+Результат: BuildIndexReport и список файлов, которые не распознаны или отсутствуют.

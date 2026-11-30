@@ -40,11 +40,12 @@ class ModelsConfig(BaseModel):
     embedder_type: Literal["e5", "rubert"] = "e5"
     reranker_path: str = "models/checkpoints/cross-encoder_mmarco-mMiniLMv2-L12-H384-v1"
     ollama_base_url: str = "http://127.0.0.1:11434"
-    ollama_model: str = "qwen2.5:3b-instruct"
+    ollama_model: str = "qwen3.5:9b"
     ollama_num_ctx: int = 4096
     ollama_num_predict: int = 400
     ollama_temperature: float = 0.1
     ollama_top_p: float = 0.9
+    ollama_think: bool = False
     ollama_timeout_s: int = 140
 
 

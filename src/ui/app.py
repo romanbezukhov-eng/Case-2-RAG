@@ -117,7 +117,6 @@ if __name__ == "__main__":
 # Вкладка «Поиск»
 # ---------------------------------------------------------------------------
 def render_search_tab(resources) -> None:
-    del resources  # зарезервировано для реального конвейера (Этап 4)
     st.header("Поиск по нормативному корпусу")
 
     with st.expander("Примеры запросов для проверки статусов", expanded=False):
@@ -174,7 +173,7 @@ def _execute_search(question: str, check_date: date, mode: str, resources) -> No
 
         started = time.perf_counter()
         try:
-            result = backend.run_query(question, check_date, mode, on_step)
+            result = backend.run_query(question, check_date, mode, on_step, resources=resources)
         except Exception as exc:
             logger.exception("Ошибка выполнения конвейера RAG")
             result = AnswerResponse(

@@ -48,9 +48,10 @@ models:
   embedder_type: "e5"
   reranker_path: "models/checkpoints/cross-encoder_mmarco-mMiniLMv2-L12-H384-v1"
   ollama_base_url: "http://127.0.0.1:11434"
-  ollama_model: "qwen2.5:3b-instruct"
+  ollama_model: "qwen3.5:9b"
   ollama_num_ctx: 4096
   ollama_num_predict: 400
+  ollama_think: false
   ollama_timeout_s: 140
 
 retrieval:
